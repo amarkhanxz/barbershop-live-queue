@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Your ticket · {{SHOP}}</title>
+<link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<div class="pole"></div>
+<header class="site">
+  <div class="wrap head">
+    <a class="brand" href="/"><span class="mark">{{INITIALS}}</span><span><b>{{SHOP}}</b><small>{{AREA}} · Your ticket</small></span></a>
+    <a class="btn sm ghost" href="/">Live queue</a>
+  </div>
+</header>
+
+<main class="wrap ticket">
+  <div class="card big" id="card">
+    <div class="lbl">Your number</div>
+    <div class="num" id="num">–</div>
+    <div class="muted" id="hello"></div>
+    <div class="status" id="status">Loading…</div>
+    <div class="muted" id="sub"></div>
+    <div id="near" class="alert-near hidden"><b>Your turn is near!</b>Please head to {{SHOP}} now.</div>
+    <div class="grid3" id="grid"></div>
+  </div>
+
+  <div class="card">
+    <ol class="steps" id="steps">
+      <li>Requested</li><li>Confirmed</li><li>Head to shop</li><li>In the chair</li>
+    </ol>
+  </div>
+
+  <div class="card" id="info">
+    <h3>How it works</h3>
+    <p class="muted" style="margin:0">Keep this page open or bookmark it. It updates live.
+      We'll also <b style="color:var(--text)">email you</b> when <span id="rule">your turn is near</span>, so you can wait at home, in a café or anywhere nearby.</p>
+    <button class="btn danger" id="leave" style="margin-top:16px;width:100%">Leave the queue</button>
+  </div>
+</main>
+
+<script src="/static/common.js"></script>
+<script>
+const key = DEMO ? new URLSearchParams(location.search).get("k") || "" : decodeURIComponent(location.pathname.split("/").pop());
+localStorage.setItem("bb_ticket", key);
+let lastStatus = null;
+
+const TEXT = {
+  pending:   ["Waiting for confirmation", "The shop will confirm your place shortly. You'll get an email once you're confirmed."],
+  waiting:   ["You're in the queue", ""],
+  in_chair:  ["You're in the chair", "Enjoy your cut!"],
+  done:      ["All done. Thanks!", "Hope to see you again soon."],
+  rejected:  ["Not accepted this time", "Sorry, the shop couldn't fit you in. Please try again later or call in."],
+  cancelled: ["You left the queue", "No problem. You can join again any time."],
+  no_show:   ["Marked as missed", "We called your number but couldn't find you. Please join again."],
+  expired:   ["This ticket has expired", "It was for a previous day. Join again from the live queue."],
+};
+
+async function load() {
+  let t;
+  try { t = await api("/api/ticket/" + encodeURIComponent(key)); }
+  catch (e) {
+    $("#status").textContent = e.status === 404 ? "Ticket not found" : "Can't reach the shop right now…";
+    return;
+  }
+  $("#num").textContent = "#" + t.token;
+  $("#hello").textContent = "Hi " + t.name;
+  const [title, sub] = TEXT[t.status] || [t.status, ""];
+  $("#status").textContent = t.status === "waiting" && t.ahead === 0 ? "You're next!" : title;
+  $("#rule").textContent = `${t.notify_ahead} people are ahead of you or it's about ${t.notify_minutes} minutes away`;
+
+  let subText = sub;
+  if (t.status === "waiting" && t.expected_time) subText = "Expected around " + t.expected_time;
+  if (t.status === "in_chair") subText = "Chair " + t.chair + " · Enjoy your cut!";
+  if (t.status === "pending" && t.pending_ahead) subText += ` (${t.pending_ahead} other request${t.pending_ahead > 1 ? "s" : ""} ahead of you)`;
+  $("#sub").textContent = subText;
+
+  const grid = $("#grid");
+  if (t.status === "waiting") {
+    grid.innerHTML = `
+      <div><b>${t.position}</b><span>position</span></div>
+      <div><b>${t.ahead}</b><span>ahead of you</span></div>
+      <div><b>${fmtMin(t.wait_minutes)}</b><span>est. wait</span></div>`;
+    grid.classList.remove("hidden");
+  } else grid.classList.add("hidden");
+
+  const near = t.status === "waiting" && t.near;
+  $("#near").classList.toggle("hidden", !near);
+  if (near && lastStatus !== "near" && "vibrate" in navigator) navigator.vibrate([200, 100, 200]);
+  lastStatus = near ? "near" : t.status;
+
+  const stage = { pending: 0, waiting: near ? 2 : 1, in_chair: 3, done: 4 }[t.status];
+  $$("#steps li").forEach((li, i) => {
+    li.className = stage === undefined ? "" : i < stage ? "done" : i === stage ? "now" : "";
+  });
+  $("#steps").closest(".card").classList.toggle("hidden", stage === undefined);
+
+  const active = ["pending", "waiting"].includes(t.status);
+  $("#leave").classList.toggle("hidden", !active);
+  if (!["pending", "waiting", "in_chair"].includes(t.status)) localStorage.removeItem("bb_ticket");
+}
+
+$("#leave").addEventListener("click", async () => {
+  if (!confirm("Leave the queue? Your place will go to the next person.")) return;
+  try {
+    await api("/api/ticket/" + encodeURIComponent(key) + "/cancel", { body: {} });
+    localStorage.removeItem("bb_ticket");
+    toast("You've left the queue.");
+    load();
+  } catch (e) { toast(e.message, true); }
+});
+
+poll(load, 5000);
+</script>
+</body>
+</html>

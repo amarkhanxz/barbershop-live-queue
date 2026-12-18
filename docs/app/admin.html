@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Owner dashboard · Demo Barbers</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="admin.css">
+</head>
+<body>
+<div class="pole"></div>
+
+<!-- LOGIN -->
+<main id="loginView" class="wrap hidden">
+  <form class="card login" id="loginForm">
+    <div class="brand" style="margin-bottom:14px"><span class="mark">DB</span><span><b>Demo Barbers</b><small>Owner &amp; barbers</small></span></div>
+    <label>Password<input type="password" name="password" autocomplete="current-password" required autofocus></label>
+    <button class="btn primary big" type="submit">Log in</button>
+  </form>
+</main>
+
+<!-- DASHBOARD -->
+<div id="appView" class="hidden">
+  <header class="site">
+    <div class="wrap head">
+      <a class="brand" href="admin.html"><span class="mark">DB</span><span><b>Demo Barbers</b><small>Owner dashboard</small></span></a>
+      <nav class="tabs" id="tabs">
+        <button data-tab="queue" class="on">Queue <span class="dot hidden" id="pendingDot"></span></button>
+        <button data-tab="customers">Customers</button>
+        <button data-tab="stats">Statistics</button>
+        <button data-tab="emails">Emails</button>
+        <button data-tab="settings">Settings</button>
+      </nav>
+      <div class="headright">
+        <a class="btn sm ghost" href="index.html" target="_blank">Customer page ↗</a>
+        <button class="btn sm ghost" id="logout">Log out</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- QUEUE -->
+  <main class="wrap tab" id="tab-queue">
+    <div class="toolbar">
+      <div class="stepper" title="How many barbers are working today">
+        <span>Chairs today</span>
+        <button class="btn sm" id="chairMinus" aria-label="Remove a chair">−</button>
+        <b id="chairCount">–</b>
+        <button class="btn sm" id="chairPlus" aria-label="Add a chair">+</button>
+      </div>
+      <button class="btn" id="pauseBtn"></button>
+      <span id="qStatus" class="pill"></span>
+      <span class="grow"></span>
+      <button class="btn primary" id="walkinBtn">+ Add walk-in</button>
+    </div>
+    <div class="todaybar" id="todayBar"></div>
+
+    <h2 class="sec">Chairs</h2>
+    <div class="achairs" id="aChairs"></div>
+
+    <div class="qgrid">
+      <section>
+        <h2 class="sec">Waiting <span class="count" id="wCount">0</span></h2>
+        <div id="aWaiting"></div>
+      </section>
+      <section>
+        <h2 class="sec">New requests <span class="count" id="pCount">0</span></h2>
+        <p class="muted small">Online joins appear in the queue only after you approve them. Set the time you expect to take them.</p>
+        <div id="aPending"></div>
+      </section>
+    </div>
+  </main>
+
+  <!-- CUSTOMERS -->
+  <main class="wrap tab hidden" id="tab-customers">
+    <div class="toolbar">
+      <input id="custSearch" type="search" placeholder="Search name, phone or email…" style="max-width:360px;margin:0">
+      <span class="grow"></span>
+      <span class="muted small" id="custCount"></span>
+      <a class="btn" id="csvBtn" href="/api/admin/customers.csv">Export to Excel (CSV)</a>
+    </div>
+    <div class="tablewrap">
+      <table class="tbl">
+        <thead><tr><th>Name</th><th>Phone</th><th>Email</th><th class="num">Visits</th><th class="num">No-shows</th><th>Usually</th><th>Last visit</th></tr></thead>
+        <tbody id="custBody"></tbody>
+      </table>
+    </div>
+  </main>
+
+  <!-- STATS -->
+  <main class="wrap tab hidden" id="tab-stats">
+    <div class="tiles" id="tiles"></div>
+    <div class="charts">
+      <div class="card"><h3>Customers served per day</h3><p class="muted small">Last 14 days</p><div class="bars" id="chDays"></div></div>
+      <div class="card"><h3>Busiest hours</h3><p class="muted small">Haircuts started per hour, last 30 days</p><div class="bars" id="chHours"></div></div>
+      <div class="card"><h3>Average customers by weekday</h3><p class="muted small">Last 30 days</p><div class="bars" id="chWeek"></div></div>
+    </div>
+  </main>
+
+  <!-- EMAILS -->
+  <main class="wrap tab hidden" id="tab-emails">
+    <div id="emailMode" class="notice"></div>
+    <div id="emailList" class="emails"></div>
+  </main>
+
+  <!-- SETTINGS -->
+  <main class="wrap tab hidden" id="tab-settings">
+    <div class="setgrid">
+      <form class="card" id="hoursForm">
+        <h3>Opening hours</h3>
+        <p class="muted small">Change these any time, e.g. for bank holidays or Christmas.</p>
+        <div id="hoursRows"></div>
+        <label>Stop online joining this many minutes before closing
+          <input type="number" name="close_before" min="0" max="240"></label>
+        <label class="check"><input type="checkbox" name="always_open"> Demo mode: keep the online queue open at any hour</label>
+        <button class="btn primary" type="submit" style="margin-top:16px">Save hours</button>
+      </form>
+      <div>
+        <form class="card" id="notifyForm">
+          <h3>Email alerts</h3>
+          <p class="muted small">Customers are emailed automatically when either of these is true:</p>
+          <label>People ahead of them is at most<input type="number" name="notify_ahead" min="0" max="10"></label>
+          <label>Estimated wait is at most (minutes)<input type="number" name="notify_minutes" min="0" max="120"></label>
+          <label>Typical haircut length (minutes)<input type="number" name="avg_default" min="5" max="120">
+            <small>Used for wait estimates until there's enough real data. After that, the real average is used.</small></label>
+          <button class="btn primary" type="submit" style="margin-top:16px">Save</button>
+        </form>
+        <form class="card" id="pwForm">
+          <h3>Login password</h3>
+          <p class="muted small">Shared by the owner and barbers.</p>
+          <label>Current password<input type="password" name="current_password" autocomplete="current-password" required></label>
+          <label>New password<input type="password" name="new_password" autocomplete="new-password" minlength="6" required></label>
+          <button class="btn primary" type="submit" style="margin-top:16px">Change password</button>
+        </form>
+        <div class="card">
+          <h3>Demo data</h3>
+          <p class="muted small">Fill the app with 30 days of sample customers to show the statistics, or wipe everything to start fresh.</p>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">
+            <button class="btn" id="seedBtn">Load sample data</button>
+            <button class="btn danger" id="resetBtn">Delete all customers</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<dialog id="walkinDlg">
+  <form method="dialog" id="walkinForm">
+    <h3>Add a walk-in</h3>
+    <p class="muted small" style="margin:0">They go straight to the end of the queue.</p>
+    <label>Name<input name="name" required maxlength="40" autocomplete="off"></label>
+    <label>Mobile (optional)<input name="phone" type="tel" autocomplete="off"></label>
+    <label>Email (optional)<input name="email" type="email" autocomplete="off"><small>Add it so they can wait outside and get a "your turn is near" email.</small></label>
+    <div class="dlgbtns">
+      <button class="btn ghost" value="cancel" formnovalidate>Cancel</button>
+      <button class="btn primary" value="ok">Add to queue</button>
+    </div>
+  </form>
+</dialog>
+
+<div class="tip hidden" id="tip"></div>
+
+<script>window.BB_DEMO = true; window.BB_SHOP = "Demo Barbers"; window.BB_AREA = "Your town";</script>
+<script src="demo-backend.js"></script>
+<script src="common.js"></script>
+<script src="admin.js"></script>
+</body>
+</html>

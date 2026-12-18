@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Demo Barbers · Live Queue · Your town</title>
+<meta name="description" content="Join the Demo Barbers queue from anywhere and get an email when your turn is near.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="pole"></div>
+<header class="site">
+  <div class="wrap head">
+    <a class="brand" href="index.html"><span class="mark">DB</span><span><b>Demo Barbers</b><small>Your town · Live queue</small></span></a>
+    <span id="openPill" class="pill">Loading…</span>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <h1>Skip the wait.<br><span>Join the queue from anywhere.</span></h1>
+    <p class="lead">Take a number from home, the shop or anywhere else. We'll email you when your turn is near, so you don't need to wait in the shop.</p>
+    <div class="kpis">
+      <div class="kpi"><b id="kWaiting">–</b><span>people waiting</span></div>
+      <div class="kpi"><b id="kChairs">–</b><span>chairs busy</span></div>
+      <div class="kpi"><b id="kWait">–</b><span>est. wait if you join now</span></div>
+    </div>
+  </section>
+
+  <div class="grid2">
+    <section>
+      <h2 class="sec">Now in the chair</h2>
+      <div id="chairs" class="chairs"></div>
+      <h2 class="sec">Waiting <span id="waitCount" class="count">0</span></h2>
+      <ol id="waiting" class="qlist"></ol>
+    </section>
+
+    <aside>
+      <div id="myTicket" class="card hidden"></div>
+      <div class="card" id="joinCard">
+        <h2>Join the queue</h2>
+        <p class="muted" style="margin:0">Free to join. The shop confirms your place, then you'll get your number.</p>
+        <div id="closedMsg" class="notice red hidden"></div>
+        <form id="joinForm" novalidate>
+          <label>Full name
+            <input name="name" required maxlength="40" autocomplete="name" placeholder="e.g. Conor Byrne">
+          </label>
+          <label>Mobile number
+            <input name="phone" required type="tel" autocomplete="tel" placeholder="08X XXX XXXX">
+          </label>
+          <label>Email
+            <input name="email" required type="email" autocomplete="email" placeholder="you@example.com">
+            <small>We'll email you when your turn is near.</small>
+          </label>
+          <button class="btn primary big" type="submit">Get my number</button>
+          <p class="fine">You'll only appear in the queue once the shop confirms. Please leave the queue if you can't make it.</p>
+        </form>
+      </div>
+      <div class="card">
+        <h3>Opening hours</h3>
+        <table id="hours" class="hours"></table>
+        <p class="fine">Hours may differ on bank holidays. Online joining closes shortly before closing time.</p>
+      </div>
+    </aside>
+  </div>
+</main>
+
+<footer class="wrap foot">
+  <span>Demo Barbers · Your town</span>
+  <a href="admin.html">Staff login</a>
+</footer>
+
+<script>window.BB_DEMO = true; window.BB_SHOP = "Demo Barbers"; window.BB_AREA = "Your town";</script>
+<script src="demo-backend.js"></script>
+<script src="common.js"></script>
+<script src="index.js"></script>
+</body>
+</html>

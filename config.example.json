@@ -1,0 +1,17 @@
+{
+  "port": 8000,
+  "public_url": "",
+  "admin_password": "change-me",
+  "shop": {
+    "name": "Your Shop Name",
+    "area": "Your town",
+    "initials": "YS"
+  },
+  "smtp": {
+    "host": "smtp.gmail.com",
+    "port": 587,
+    "user": "your-shop-email@gmail.com",
+    "password": "your-16-character-app-password",
+    "from": "Your Shop Name <your-shop-email@gmail.com>"
+  }
+}

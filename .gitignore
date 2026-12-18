@@ -1,0 +1,13 @@
+# local settings and data
+config.json
+data/
+__pycache__/
+*.pyc
+
+# private client material (proposal video, client-branded walkthrough and screenshots)
+proposal/
+walkthrough/
+video/img/client/
+
+# render scratch
+video/.render-profile/

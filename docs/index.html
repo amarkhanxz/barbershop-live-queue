@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Live Queue for barbershops · join from anywhere, get an email when it's your turn</title>
+<meta name="description" content="An online queue for barbershops and salons. Customers join from anywhere, the shop approves every booking, and customers get an email when their turn is near.">
+<meta property="og:title" content="Live Queue for barbershops">
+<meta property="og:description" content="Customers join the queue from anywhere and get an email when it's nearly their turn. Try the live demo.">
+<meta property="og:image" content="img/04-owner-request.png">
+<link rel="icon" href="app/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root { --bg:#0d0c0a; --panel:#16140f; --line:#2d2920; --text:#f3ede2; --muted:#a39a89; --brass:#c9a25e; --brass2:#e0bf7e;
+          --display:"Bebas Neue", Impact, "Arial Narrow", sans-serif; --sans:"Inter", system-ui, "Segoe UI", sans-serif; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:radial-gradient(1200px 600px at 80% -10%, #231d12 0%, transparent 60%), var(--bg); color:var(--text); font:16px/1.6 var(--sans); -webkit-font-smoothing:antialiased; }
+  a { color:var(--brass2); }
+  .pole { height:6px; background:repeating-linear-gradient(-45deg,#c0392b 0 12px,#f3ede2 12px 24px,#2a4a8a 24px 36px,#f3ede2 36px 48px); }
+  .wrap { max-width:1120px; margin:0 auto; padding:0 24px; }
+  nav { display:flex; justify-content:space-between; align-items:center; height:68px; }
+  .brand { display:flex; align-items:center; gap:12px; font:24px/1 var(--display); letter-spacing:1.5px; color:var(--text); text-decoration:none; }
+  .brand img { width:38px; height:38px; }
+  nav .links { display:flex; gap:18px; font-size:14px; }
+  nav .links a { color:var(--muted); text-decoration:none; }
+  nav .links a:hover { color:var(--text); }
+  .hero { padding:48px 0 30px; display:grid; grid-template-columns:1.1fr 1fr; gap:40px; align-items:center; }
+  .kicker { color:var(--brass); letter-spacing:3px; text-transform:uppercase; font-size:12px; font-weight:600; }
+  h1 { font:76px/0.92 var(--display); letter-spacing:1px; margin:12px 0 18px; }
+  h1 span { color:var(--brass); }
+  .lead { color:#cfc6b4; font-size:18px; margin:0 0 26px; max-width:520px; }
+  .btns { display:flex; gap:12px; flex-wrap:wrap; }
+  .btn { display:inline-flex; align-items:center; gap:8px; padding:13px 20px; border-radius:12px; font-weight:600; text-decoration:none; border:1px solid var(--line); background:var(--panel); color:var(--text); }
+  .btn.primary { background:var(--brass); border-color:var(--brass); color:#1a140a; }
+  .btn:hover { filter:brightness(1.08); }
+  .note { color:var(--muted); font-size:13px; margin-top:12px; }
+  .note code { background:#221c11; color:var(--brass2); padding:1px 6px; border-radius:5px; }
+  .video { border-radius:16px; overflow:hidden; border:1px solid var(--line); box-shadow:0 30px 60px rgba(0,0,0,.5); background:#000; }
+  .video video { display:block; width:100%; }
+  section { padding:60px 0; border-top:1px solid var(--line); }
+  h2 { font:48px/1 var(--display); letter-spacing:1px; margin:0 0 10px; }
+  .sub { color:var(--muted); margin:0 0 30px; max-width:640px; }
+  .demo-cards { display:grid; grid-template-columns:repeat(3, 1fr); gap:16px; }
+  .demo-cards a { display:block; background:var(--panel); border:1px solid var(--line); border-radius:16px; padding:22px; text-decoration:none; color:var(--text); }
+  .demo-cards a:hover { border-color:var(--brass); }
+  .demo-cards b { font:30px/1 var(--display); letter-spacing:1px; color:var(--brass2); display:block; margin-bottom:8px; }
+  .demo-cards span { color:#cfc6b4; font-size:15px; }
+  .demo-cards em { display:block; font-style:normal; color:var(--muted); font-size:13px; margin-top:10px; }
+  .steps { display:grid; gap:22px; }
+  .step { display:grid; grid-template-columns:1fr 1.3fr; gap:34px; align-items:center; background:var(--panel); border:1px solid var(--line); border-radius:20px; padding:28px; }
+  .step .n { font:56px/0.8 var(--display); color:#3a3324; }
+  .step h3 { font:34px/1 var(--display); letter-spacing:1px; margin:10px 0 10px; }
+  .step p { color:#d9d0bf; margin:0; }
+  .tag { display:inline-block; font:600 11px/1 var(--sans); letter-spacing:1px; text-transform:uppercase; padding:5px 8px; border-radius:6px; margin-left:8px; vertical-align:8px; }
+  .tag.c { background:#2a2414; color:var(--brass2); border:1px solid #5a4a26; }
+  .tag.o { background:#14251b; color:#bfe8cf; border:1px solid #2c5a40; }
+  .shot { display:flex; gap:14px; justify-content:center; }
+  .shot img { display:block; border-radius:12px; border:1px solid var(--line); max-width:100%; }
+  .shot img.ph { width:42%; border-radius:18px; }
+  .grid { display:grid; grid-template-columns:repeat(2, 1fr); gap:12px 34px; }
+  .grid div { display:flex; gap:12px; color:#d9d0bf; }
+  .grid div::before { content:"✓"; flex:none; width:24px; height:24px; border-radius:50%; background:var(--brass); color:#1a140a; display:grid; place-items:center; font-size:13px; font-weight:700; margin-top:2px; }
+  .offer { display:grid; grid-template-columns:repeat(3, 1fr); gap:16px; }
+  .offer div { background:var(--panel); border:1px solid var(--line); border-radius:16px; padding:22px; }
+  .offer b { display:block; font:26px/1 var(--display); letter-spacing:1px; color:var(--brass2); margin-bottom:8px; }
+  .offer span { color:#cfc6b4; font-size:15px; }
+  .tech { color:#cfc6b4; }
+  .tech code { background:#221c11; color:var(--brass2); padding:2px 6px; border-radius:5px; }
+  footer { padding:50px 0 70px; border-top:1px solid var(--line); text-align:center; }
+  footer h2 { font-size:56px; }
+  footer p { color:var(--muted); }
+  @media (max-width: 900px) {
+    .hero, .step { grid-template-columns:1fr; }
+    .demo-cards, .offer { grid-template-columns:1fr; }
+    .grid { grid-template-columns:1fr; }
+    h1 { font-size:54px; }
+    nav .links { display:none; }
+  }
+</style>
+</head>
+<body>
+<div class="pole"></div>
+<div class="wrap">
+  <nav>
+    <a class="brand" href="./"><img src="app/favicon.svg" alt="">Live Queue</a>
+    <div class="links"><a href="#demo">Live demo</a><a href="#how">How it works</a><a href="#offer">What's included</a><a href="https://github.com/amarkhanxz/barbershop-live-queue">GitHub</a></div>
+  </nav>
+
+  <div class="hero">
+    <div>
+      <div class="kicker">For barbershops &amp; salons</div>
+      <h1>Let customers wait <span>anywhere</span>, not in the shop.</h1>
+      <p class="lead">An online queue. Customers join from their phone, the shop approves every booking, and customers get an email when it's nearly their turn. No crowd at the door and no fake bookings, and nobody skips the queue.</p>
+      <div class="btns">
+        <a class="btn primary" href="app/index.html">Try the live demo →</a>
+        <a class="btn" href="app/admin.html">Open the owner dashboard</a>
+      </div>
+      <p class="note">The demo runs entirely in your browser with sample data. Nothing you type is sent anywhere. Owner password: <code>demo</code></p>
+    </div>
+    <div class="video">
+      <video src="video/live-queue-demo.mp4" controls playsinline preload="metadata" poster="img/04-owner-request.png"></video>
+    </div>
+  </div>
+</div>
+
+<section id="demo">
+  <div class="wrap">
+    <h2>Try it yourself</h2>
+    <p class="sub">Open the customer view and the owner view in two tabs. Join the queue as a customer, approve yourself as the owner, and watch your ticket update.</p>
+    <div class="demo-cards">
+      <a href="app/index.html"><b>Customer view</b><span>See the live queue, join it and get your number.</span><em>What customers see on their phone</em></a>
+      <a href="app/admin.html"><b>Owner dashboard</b><span>Approve bookings, seat the next customer, add walk-ins, see stats.</span><em>Password: demo</em></a>
+      <a href="app/screen.html"><b>Shop TV screen</b><span>Who's in each chair and who's next, for a TV or tablet on the wall.</span><em>Best viewed full screen</em></a>
+    </div>
+  </div>
+</section>
+
+<section id="how">
+  <div class="wrap">
+    <h2>How it works</h2>
+    <p class="sub">From a customer joining on their phone to sitting in the chair.</p>
+    <div class="steps">
+      <div class="step"><div><div class="n">01</div><h3>See the queue live <span class="tag c">Customer</span></h3><p>Who's in each chair, how many people are waiting, and roughly how long the wait is.</p></div>
+        <div class="shot"><img class="ph" src="img/01-home.png" alt="Customer live queue page" loading="lazy"><img class="ph" src="img/03-ticket-pending.png" alt="Ticket waiting for confirmation" loading="lazy"></div></div>
+      <div class="step"><div><div class="n">02</div><h3>The shop approves every booking <span class="tag o">Shop</span></h3><p>New requests wait for the owner's OK, so there are no fake or prank bookings. The owner sets the time they expect to take the customer, and the customer is emailed.</p></div>
+        <div class="shot"><img src="img/04-owner-request.png" alt="Owner dashboard with a new request" loading="lazy"></div></div>
+      <div class="step"><div><div class="n">03</div><h3>Fair, first come, first served <span class="tag o">Shop</span></h3><p>"Finish &amp; seat next" is one tap when a cut is done, and only the next person in line can be seated. Walk-ins, late arrivals and no-shows are one button each. The owner sets how many chairs are working each day.</p></div>
+        <div class="shot"><img src="img/07-owner-queue.png" alt="Owner queue with chairs and waiting list" loading="lazy"></div></div>
+      <div class="step"><div><div class="n">04</div><h3>"Your turn is near" <span class="tag c">Customer</span></h3><p>When only 2 people are ahead, or about 15 minutes to go, the customer is emailed automatically and their ticket lights up. Both thresholds can be changed.</p></div>
+        <div class="shot"><img class="ph" src="img/08-ticket-near.png" alt="Ticket: your turn is near" loading="lazy"><img src="img/09-email-near.png" alt="Turn-near email" style="width:55%;align-self:center" loading="lazy"></div></div>
+      <div class="step"><div><div class="n">05</div><h3>Know your business <span class="tag o">Shop</span></h3><p>See customers per day, week and month, busiest hours and days, average cut and wait times, and online vs walk-in. Every customer's details and visits are kept, and can be exported to Excel.</p></div>
+        <div class="shot"><img src="img/12-stats.png" alt="Statistics dashboard" loading="lazy"></div></div>
+    </div>
+  </div>
+</section>
+
+<section id="offer">
+  <div class="wrap">
+    <h2>What's included</h2>
+    <p class="sub">Everything a busy shop needs to run a fair queue without a crowd at the door.</p>
+    <div class="grid" style="margin-bottom:40px">
+      <div>Live queue page for customers, with no app to download</div>
+      <div>Owner dashboard on any phone, tablet or computer</div>
+      <div>Approve or reject every online booking</div>
+      <div>Walk-ins added in one tap</div>
+      <div>Automatic "your turn is near" emails</div>
+      <div>Strictly first come, first served</div>
+      <div>Opening hours, with online joining closing before closing time</div>
+      <div>TV screen mode for the shop</div>
+      <div>Customer list with visit history, export to Excel</div>
+      <div>Business statistics: busiest hours, days, wait times</div>
+    </div>
+    <div class="offer">
+      <div><b>Set up for your shop</b><span>Your name, opening hours and number of chairs, ready to go.</span></div>
+      <div><b>Hosted &amp; looked after</b><span>Online and backed up. No computer needed in the shop.</span></div>
+      <div><b>QR code posters</b><span>For the window and the counter, so customers join in seconds.</span></div>
+      <div><b>Quick training</b><span>The owner and barbers learn it in about 10 minutes.</span></div>
+      <div><b>Support &amp; updates</b><span>Changes to hours, features or wording when you need them.</span></div>
+      <div><b>Room to grow</b><span>Add WhatsApp or SMS alerts and more as the shop needs them.</span></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap tech">
+    <h2>Under the hood</h2>
+    <p>The full version is a small Python server (standard library only, SQLite database) that sends real emails over SMTP. This live demo is the same front end with a browser-only backend, so anyone can try it without a server. The code, setup steps and configuration are in the <a href="https://github.com/amarkhanxz/barbershop-live-queue">GitHub repository</a>. Run it locally with <code>python server.py</code>.</p>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <h2>Want this for your shop?</h2>
+    <p>Happy to set it up for your barbershop or salon. Let's talk.</p>
+    <div class="btns" style="justify-content:center;margin-top:20px"><a class="btn primary" href="app/index.html">Try the live demo →</a></div>
+  </div>
+</footer>
+</body>
+</html>

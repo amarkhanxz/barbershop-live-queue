@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Live queue · video</title>
+<!--
+  Video source, rendered to MP4 frame by frame by render_video.py (1920x1080).
+  Query options: ?shop=Name&area=Town&imgs=img/folder&mode=proposal
+  Open it in a browser and add &play=1 to preview it in real time.
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root { --bg:#0d0c0a; --panel:#16140f; --line:#2d2920; --text:#f3ede2; --muted:#a39a89; --brass:#c9a25e; --brass2:#e0bf7e;
+          --display:"Bebas Neue", Impact, sans-serif; --sans:"Inter", "Segoe UI", sans-serif; }
+  * { box-sizing:border-box; }
+  html, body { margin:0; width:1920px; height:1080px; overflow:hidden; background:var(--bg); color:var(--text); font-family:var(--sans); -webkit-font-smoothing:antialiased; }
+  .stage { position:relative; width:1920px; height:1080px; background:radial-gradient(1400px 700px at 85% -10%, #2a2214 0%, transparent 60%), var(--bg); }
+  .pole { position:absolute; left:0; right:0; top:0; height:10px; background:repeating-linear-gradient(-45deg,#c0392b 0 18px,#f3ede2 18px 36px,#2a4a8a 36px 54px,#f3ede2 54px 72px); background-size:102px 10px; }
+  .progress { position:absolute; left:0; bottom:0; height:5px; background:var(--brass); }
+  .brandtag { position:absolute; right:70px; bottom:42px; display:flex; align-items:center; gap:14px; color:var(--muted); font-size:22px; letter-spacing:3px; text-transform:uppercase; }
+  .mark { width:58px; height:58px; border-radius:50%; border:3px solid var(--brass); color:var(--brass); display:grid; place-items:center; font:30px/1 var(--display); letter-spacing:1px; }
+  .scene { position:absolute; inset:0; opacity:0; display:none; }
+  .center { display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:0 160px; }
+  .kicker { color:var(--brass); font-size:26px; letter-spacing:6px; text-transform:uppercase; font-weight:600; }
+  h1 { font:170px/0.9 var(--display); letter-spacing:3px; margin:24px 0 28px; }
+  h1 span, h2 span { color:var(--brass); }
+  h2 { font:110px/0.95 var(--display); letter-spacing:2px; margin:0 0 30px; }
+  .sub { font-size:40px; color:#d9d0bf; line-height:1.35; max-width:1300px; }
+  .lines p { font-size:46px; margin:14px 0; color:#d9d0bf; }
+  .lines p b { color:var(--text); }
+  .step { display:grid; grid-template-columns:560px 1fr; gap:60px; align-items:center; padding:90px 90px 90px 120px; height:100%; }
+  .step .n { font:120px/0.8 var(--display); color:#3a3324; }
+  .step h3 { font:78px/0.95 var(--display); letter-spacing:1.5px; margin:16px 0 26px; }
+  .step p { font-size:34px; line-height:1.4; color:#d9d0bf; margin:0 0 18px; }
+  .step p b { color:var(--brass2); font-weight:600; }
+  .tag { display:inline-block; font:700 20px/1 var(--sans); letter-spacing:2px; text-transform:uppercase; padding:9px 14px; border-radius:8px; }
+  .tag.c { background:#2a2414; color:var(--brass2); border:1px solid #5a4a26; }
+  .tag.o { background:#14251b; color:#bfe8cf; border:1px solid #2c5a40; }
+  .media { position:relative; height:880px; display:flex; align-items:center; justify-content:center; gap:40px; }
+  .phone { width:400px; height:840px; border:12px solid #2a261e; border-radius:52px; overflow:hidden; background:#2a261e; box-shadow:0 40px 80px rgba(0,0,0,.6); flex:none; }
+  .phone img { display:block; width:100%; border-radius:40px; }
+  .browser { width:1060px; height:760px; border-radius:16px; border:1px solid var(--line); overflow:hidden; background:#1d1a14; box-shadow:0 40px 80px rgba(0,0,0,.6); flex:none; }
+  .browser .bar { height:40px; display:flex; align-items:center; gap:8px; padding:0 16px; border-bottom:1px solid var(--line); }
+  .browser .bar i { width:13px; height:13px; border-radius:50%; background:#3a3529; }
+  .browser .bar span { margin-left:14px; font-size:16px; color:var(--muted); }
+  .browser .view { height:720px; overflow:hidden; }
+  .browser img { display:block; width:100%; }
+  .overlap .phone { position:absolute; right:0; bottom:10px; width:330px; height:700px; }
+  .overlap .browser { position:absolute; left:0; top:40px; width:900px; }
+  .grid { display:grid; grid-template-columns:1fr 1fr; gap:26px 60px; text-align:left; margin-top:20px; }
+  .grid div { font-size:36px; color:#d9d0bf; display:flex; gap:18px; align-items:flex-start; }
+  .grid div::before { content:"✓"; color:#1a140a; background:var(--brass); border-radius:50%; width:44px; height:44px; flex:none; display:grid; place-items:center; font-size:26px; font-weight:700; margin-top:2px; }
+  .offer { display:grid; grid-template-columns:repeat(3, 1fr); gap:28px; margin-top:30px; text-align:left; }
+  .offer div { background:var(--panel); border:1px solid var(--line); border-radius:22px; padding:30px 32px; }
+  .offer b { display:block; font:48px/1 var(--display); letter-spacing:1px; color:var(--brass2); margin-bottom:12px; }
+  .offer span { font-size:27px; color:#d9d0bf; line-height:1.35; }
+</style>
+</head>
+<body>
+<div class="stage" id="stage">
+  <div class="pole"></div>
+
+  <!-- 1. title -->
+  <section class="scene center" data-dur="5.5">
+    <div class="mark" data-in="0.1" style="width:120px;height:120px;font-size:60px;border-width:5px" id="bigMark"></div>
+    <h1 data-in="0.4" id="titleShop"></h1>
+    <div class="sub" data-in="0.9" id="titleSub"></div>
+  </section>
+
+  <!-- 2. problem -->
+  <section class="scene center" data-dur="6">
+    <div class="kicker" data-in="0.1">The problem</div>
+    <h2 data-in="0.3" style="margin-top:20px">Busy shop. <span>Nowhere to wait.</span></h2>
+    <div class="lines">
+      <p data-in="1.0">Customers crowd the door or stand outside in the rain.</p>
+      <p data-in="1.8">Some give up and walk away.</p>
+      <p data-in="2.6">And nobody is quite sure who's next.</p>
+    </div>
+  </section>
+
+  <!-- 3. solution -->
+  <section class="scene center" data-dur="6">
+    <div class="kicker" data-in="0.1">The solution</div>
+    <h2 data-in="0.3" style="margin-top:20px">A live online queue</h2>
+    <div class="lines">
+      <p data-in="1.0">Customers <b>join from anywhere</b>: home, work, or the shop.</p>
+      <p data-in="1.8">They get an <b>email when it's nearly their turn</b>.</p>
+      <p data-in="2.6">The shop stays calm, and <b>nobody skips the queue</b>.</p>
+    </div>
+  </section>
+
+  <!-- 4. live queue -->
+  <section class="scene" data-dur="6.5">
+    <div class="step">
+      <div>
+        <div class="n" data-in="0">01</div>
+        <span class="tag c" data-in="0.2">Customer</span>
+        <h3 data-in="0.3">See the queue live</h3>
+        <p data-in="0.8">Who's in each chair, how many are waiting, and <b>how long the wait is</b>, right from their phone.</p>
+      </div>
+      <div class="media"><div class="phone" data-in="0.3"><img data-pan src="IMG/01-home.png"></div></div>
+    </div>
+  </section>
+
+  <!-- 5. join -->
+  <section class="scene" data-dur="6.5">
+    <div class="step">
+      <div>
+        <div class="n" data-in="0">02</div>
+        <span class="tag c" data-in="0.2">Customer</span>
+        <h3 data-in="0.3">Join in seconds</h3>
+        <p data-in="0.8">Name, mobile and email. They get a <b>number straight away</b>.</p>
+        <p data-in="1.4">Free to join, with no app to download.</p>
+      </div>
+      <div class="media">
+        <div class="phone" data-in="0.3"><img src="IMG/02-join-form.png"></div>
+        <div class="phone" data-in="0.9"><img src="IMG/03-ticket-pending.png"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. approve -->
+  <section class="scene" data-dur="7">
+    <div class="step">
+      <div>
+        <div class="n" data-in="0">03</div>
+        <span class="tag o" data-in="0.2">The shop</span>
+        <h3 data-in="0.3">You approve every booking</h3>
+        <p data-in="0.8">New requests wait for your OK, so there are <b>no fake or prank bookings</b>.</p>
+        <p data-in="1.4">Set the time you expect to take them, and they're emailed.</p>
+      </div>
+      <div class="media"><div class="browser" data-in="0.3"><div class="bar"><i></i><i></i><i></i><span>Owner dashboard</span></div><div class="view"><img data-pan src="IMG/04-owner-request.png"></div></div></div>
+    </div>
+  </section>
+
+  <!-- 7. confirmed -->
+  <section class="scene" data-dur="6.5">
+    <div class="step">
+      <div>
+        <div class="n" data-in="0">04</div>
+        <span class="tag c" data-in="0.2">Customer</span>
+        <h3 data-in="0.3">Confirmed. Wait anywhere.</h3>
+        <p data-in="0.8">Their ticket shows their <b>place, people ahead and expected time</b>, updating live.</p>
+        <p data-in="1.4">Can't make it? One tap leaves the queue and everyone moves up.</p>
+      </div>
+      <div class="media"><div class="phone" data-in="0.3"><img data-pan src="IMG/05-ticket-confirmed.png"></div></div>
+    </div>
+  </section>
+
+  <!-- 8. fair queue -->
+  <section class="scene" data-dur="7">
+    <div class="step">
+      <div>
+        <div class="n" data-in="0">05</div>
+        <span class="tag o" data-in="0.2">The shop</span>
+        <h3 data-in="0.3">Fair. First come, first served.</h3>
+        <p data-in="0.8"><b>Finish &amp; seat next</b>: one tap when a cut is done.</p>
+        <p data-in="1.4">Only the next person in line can be seated. Walk-ins are added in a second.</p>
+      </div>
+      <div class="media"><div class="browser" data-in="0.3"><div class="bar"><i></i><i></i><i></i><span>Owner dashboard</span></div><div class="view"><img data-pan src="IMG/07-owner-queue.png"></div></div></div>
+    </div>
+  </section>
+
+  <!-- 9. turn near -->
+  <section class="scene" data-dur="7">
+    <div class="step">
+      <div>
+        <div class="n" data-in="0">06</div>
+        <span class="tag c" data-in="0.2">Customer</span>
+        <h3 data-in="0.3">"Your turn is near"</h3>
+        <p data-in="0.8">When only <b>2 people are ahead</b>, or about <b>15 minutes</b> to go, they get an email automatically.</p>
+        <p data-in="1.4">Their ticket lights up: head to the shop now.</p>
+      </div>
+      <div class="media overlap">
+        <div class="browser" data-in="0.3"><div class="bar"><i></i><i></i><i></i><span>Email sent to the customer</span></div><div class="view"><img src="IMG/09-email-near.png"></div></div>
+        <div class="phone" data-in="0.9"><img src="IMG/08-ticket-near.png"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 10. in the chair + TV -->
+  <section class="scene" data-dur="6.5">
+    <div class="step">
+      <div>
+        <div class="n" data-in="0">07</div>
+        <span class="tag o" data-in="0.2">In the shop</span>
+        <h3 data-in="0.3">On a screen in the shop</h3>
+        <p data-in="0.8">A TV or tablet shows <b>who's in each chair and who's next</b>.</p>
+        <p data-in="1.4">Customers can see the queue moving fairly.</p>
+      </div>
+      <div class="media"><div class="browser" data-in="0.3" style="height:640px"><div class="bar"><i></i><i></i><i></i><span>Shop TV screen</span></div><div class="view" style="height:600px"><img src="IMG/11-tv.png"></div></div></div>
+    </div>
+  </section>
+
+  <!-- 11. stats -->
+  <section class="scene" data-dur="7">
+    <div class="step">
+      <div>
+        <div class="n" data-in="0">08</div>
+        <span class="tag o" data-in="0.2">The shop</span>
+        <h3 data-in="0.3">Know your business</h3>
+        <p data-in="0.8">Customers per day, week and month. <b>Busiest hours and days.</b> Average cut and wait times.</p>
+        <p data-in="1.4">Every customer's details and visits, exportable to Excel.</p>
+      </div>
+      <div class="media"><div class="browser" data-in="0.3"><div class="bar"><i></i><i></i><i></i><span>Statistics</span></div><div class="view"><img data-pan src="IMG/12-stats.png"></div></div></div>
+    </div>
+  </section>
+
+  <!-- 12. features -->
+  <section class="scene center" data-dur="8">
+    <div class="kicker" data-in="0.1">Everything included</div>
+    <h2 data-in="0.3" style="margin-top:20px">What you get</h2>
+    <div class="grid">
+      <div data-in="0.8">Live queue page for customers</div>
+      <div data-in="1.0">Owner dashboard on any phone or tablet</div>
+      <div data-in="1.2">Approve or reject every booking</div>
+      <div data-in="1.4">Walk-ins added in one tap</div>
+      <div data-in="1.6">Automatic "your turn is near" emails</div>
+      <div data-in="1.8">Strictly fair, first come, first served</div>
+      <div data-in="2.0">TV screen for the shop</div>
+      <div data-in="2.2">Customer list &amp; business statistics</div>
+    </div>
+  </section>
+
+  <!-- 13. offer -->
+  <section class="scene center" data-dur="7.5">
+    <div class="kicker" data-in="0.1">What we offer</div>
+    <h2 data-in="0.3" style="margin-top:20px" id="offerTitle"></h2>
+    <div class="offer">
+      <div data-in="0.8"><b>Set up for you</b><span>Your name, opening hours and number of chairs, ready to go.</span></div>
+      <div data-in="1.1"><b>Hosted &amp; looked after</b><span>Online, secure and backed up. No computer needed in the shop.</span></div>
+      <div data-in="1.4"><b>QR code posters</b><span>For the window and the counter, so customers join in seconds.</span></div>
+      <div data-in="1.7"><b>Quick training</b><span>The owner and barbers learn it in about 10 minutes.</span></div>
+      <div data-in="2.0"><b>Support &amp; updates</b><span>Changes to hours, features or wording whenever you need.</span></div>
+      <div data-in="2.3"><b>Room to grow</b><span>Add WhatsApp or SMS alerts and more as the shop needs them.</span></div>
+    </div>
+  </section>
+
+  <!-- 14. close -->
+  <section class="scene center" data-dur="6">
+    <div class="mark" data-in="0.1" style="width:110px;height:110px;font-size:54px;border-width:5px" id="endMark"></div>
+    <h1 data-in="0.4" style="font-size:150px" id="closeTitle"></h1>
+    <div class="sub" data-in="1.0" id="closeSub"></div>
+  </section>
+
+  <div class="brandtag" id="brandtag"></div>
+  <div class="progress" id="progress"></div>
+</div>
+
+<script>
+const q = new URLSearchParams(location.search);
+const SHOP = q.get("shop") || "Your Barbershop";
+const AREA = q.get("area") || "";
+const IMGS = q.get("imgs") || "img/generic";
+const PROPOSAL = q.get("mode") === "proposal";
+const initials = SHOP.split(/\s+/).slice(0, 2).map((w) => w[0]).join("").toUpperCase();
+
+document.querySelectorAll("img").forEach((i) => (i.src = i.getAttribute("src").replace("IMG/", IMGS + "/")));
+const set = (id, html) => (document.getElementById(id).innerHTML = html);
+set("bigMark", initials); set("endMark", initials);
+if (PROPOSAL) {
+  set("titleShop", `${SHOP}<br><span>Live Queue</span>`);
+  set("titleSub", `A proposal for ${SHOP}${AREA ? ", " + AREA : ""}: let customers wait anywhere, not in the shop.`);
+  set("offerTitle", `Ready for ${SHOP}`);
+  set("closeTitle", `Let's try it at<br><span>${SHOP}</span>`);
+  set("closeSub", "Happy to set it up and show you how it works in the shop. Let's talk.");
+} else {
+  set("titleShop", `Live Queue<br><span>for barbershops</span>`);
+  set("titleSub", "Let customers wait anywhere, not in the shop.");
+  set("offerTitle", "Ready for your shop");
+  set("closeTitle", `Want this for<br><span>your shop?</span>`);
+  set("closeSub", "Happy to set it up for your barbershop or salon. Let's talk.");
+}
+set("brandtag", PROPOSAL ? `<span>${SHOP}${AREA ? " · " + AREA : ""}</span>` : "<span>Live queue system</span>");
+
+const scenes = [...document.querySelectorAll(".scene")];
+let acc = 0;
+scenes.forEach((s) => { s.start = acc; s.dur = +s.dataset.dur; acc += s.dur; });
+window.TOTAL = acc;
+const clamp = (v) => Math.max(0, Math.min(1, v));
+const ease = (x) => 1 - Math.pow(1 - x, 3);
+const easeInOut = (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+const FADE = 0.55;
+
+window.render = function (t) {
+  for (const s of scenes) {
+    const lt = t - s.start;
+    const on = lt >= -0.01 && lt <= s.dur + 0.01;
+    s.style.display = on ? (s.classList.contains("center") ? "flex" : "block") : "none";
+    if (!on) continue;
+    const fin = s === scenes[0] ? 1 : clamp(lt / FADE);
+    const fout = s === scenes[scenes.length - 1] ? 1 : clamp((s.dur - lt) / FADE);
+    s.style.opacity = Math.min(fin, fout);
+    s.querySelectorAll("[data-in]").forEach((el) => {
+      const a = ease(clamp((lt - +el.dataset.in) / 0.7));
+      el.style.opacity = a;
+      el.style.transform = `translateY(${(1 - a) * 40}px)`;
+    });
+    s.querySelectorAll("img[data-pan]").forEach((img) => {
+      const box = img.parentElement;
+      const travel = Math.max(0, img.offsetHeight - box.clientHeight);
+      const p = easeInOut(clamp((lt - 1.6) / (s.dur - 2.6)));
+      img.style.transform = `translateY(${-travel * p}px)`;
+    });
+  }
+  document.getElementById("progress").style.width = (100 * t) / window.TOTAL + "%";
+  document.querySelector(".pole").style.backgroundPosition = `${(t * 40) % 102}px 0`;
+};
+
+Promise.all([document.fonts.ready, ...[...document.images].map((i) => i.complete ? 0 : new Promise((r) => (i.onload = i.onerror = r)))])
+  .then(() => {
+    window.render(0);
+    window.READY = true;
+    if (q.get("play")) {
+      const t0 = performance.now();
+      const tick = () => { const t = (performance.now() - t0) / 1000; window.render(t % window.TOTAL); requestAnimationFrame(tick); };
+      tick();
+    }
+  });
+</script>
+</body>
+</html>

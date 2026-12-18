@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{SHOP}} · Queue screen</title>
+<link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/static/style.css">
+<style>
+  body { overflow: hidden; }
+  .tv { display: grid; grid-template-columns: 1.1fr 1fr; gap: 3vw; padding: 3vw; height: calc(100vh - 6px); }
+  .tv h2 { font: 4vw/1 var(--display); letter-spacing: .1vw; margin: 0 0 2vw; color: var(--brass); }
+  .tv .chairs { grid-template-columns: repeat(auto-fill, minmax(16vw, 1fr)); gap: 1.4vw; }
+  .tv .chair { padding: 1.6vw; border-radius: 1.4vw; }
+  .tv .chair .lbl { font-size: 1.1vw; }
+  .tv .chair .tok { font-size: 6vw; }
+  .tv .chair .nm { font-size: 1.5vw; }
+  .tv .qlist { gap: .8vw; }
+  .tv .qlist li { grid-template-columns: 8vw 1fr auto; padding: 1vw 1.4vw; border-radius: 1vw; }
+  .tv .qlist .tok { font-size: 3.4vw; }
+  .tv .qlist .nm { font-size: 1.6vw; }
+  .tv .qlist .eta { font-size: 1.2vw; }
+  .tv .qlist .eta b { font-size: 1.6vw; }
+  .tv .qlist li:first-child { border-color: var(--brass); }
+  .brandbar { display: flex; align-items: center; justify-content: space-between; margin-top: 2.4vw; padding-top: 2vw; border-top: 1px solid var(--line); }
+  .brandbar b { font: 3vw/1 var(--display); letter-spacing: .15vw; }
+  .brandbar span { color: var(--muted); font-size: 1.4vw; }
+  .join { font-size: 1.6vw; color: var(--muted); }
+  .join b { color: var(--brass-2); }
+  #clock { font: 3vw/1 var(--display); color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="pole"></div>
+<div class="tv">
+  <section>
+    <h2>In the chair</h2>
+    <div id="chairs" class="chairs"></div>
+    <div class="brandbar">
+      <div><b>{{SHOP}}</b><br><span>{{AREA}}</span></div>
+      <div id="clock"></div>
+    </div>
+    <p class="join">Join the queue from your phone at <b id="url"></b> and get an email when it's nearly your turn.</p>
+  </section>
+  <section>
+    <h2>Up next <span id="count" class="count" style="font-size:1.2vw"></span></h2>
+    <ol id="waiting" class="qlist"></ol>
+  </section>
+</div>
+<script src="/static/common.js"></script>
+<script>
+const host = DEMO ? location.host + location.pathname.replace(/screen\.html$/, "") : location.host;
+if (/^(localhost|127\.|10\.|192\.168\.|172\.)/.test(host)) $(".join").textContent = "Join the queue from your phone and get an email when it's nearly your turn.";
+else $("#url").textContent = host;
+async function load() {
+  let d;
+  try { d = await api("/api/public/queue"); } catch (_) { return; }
+  $("#clock").textContent = d.now;
+  $("#chairs").innerHTML = d.chairs.filter((c) => c.active || c.token).map((c) => `
+    <div class="chair ${c.token ? "busy" : "free"}">
+      <div class="lbl">Chair ${c.chair}</div>
+      <div class="tok">${c.token ? "#" + c.token : "Free"}</div>
+      <div class="nm">${c.token ? esc(c.name) : "Ready"}</div>
+    </div>`).join("");
+  $("#count").textContent = d.waiting_count + " waiting";
+  $("#waiting").innerHTML = d.waiting.slice(0, 8).map((w, i) => `
+    <li><span class="tok">#${w.token}</span>
+      <span class="nm">${esc(w.name)}</span>
+      <span class="eta"><b>${i === 0 ? "Next" : esc(w.eta)}</b>${i === 0 ? "" : "approx."}</span></li>`).join("")
+    || `<li class="empty" style="display:block;font-size:1.6vw">No one waiting</li>`;
+}
+poll(load, 4000);
+</script>
+</body>
+</html>
